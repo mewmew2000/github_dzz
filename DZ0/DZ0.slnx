@@ -2,6 +2,8 @@
   <Project Path="DZ0.Android/DZ0.Android.csproj">
     <Deploy />
   </Project>
+  <Project Path="DZ0.ConsoleApp/DZ0.ConsoleApp.csproj" />
+  <Project Path="DZ0.Data/DZ0.Data.csproj" />
   <Project Path="DZ0.Desktop/DZ0.Desktop.csproj" />
   <Project Path="DZ0/DZ0.csproj" />
 </Solution>
