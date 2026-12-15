@@ -3,16 +3,62 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:DZ0.ViewModels"
+             xmlns:data="using:DZ0.Data"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="DZ0.Views.MainView"
-             x:DataType="vm:MainViewModel">
+             x:DataType="DZ0.Views.MainView" >
     <Design.DataContext>
-        <!-- This only sets the DataContext for the previewer in an IDE,
-             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
         <vm:MainViewModel />
     </Design.DataContext>
 
-    <TextBox Text="{Binding Greeting}"
-             HorizontalAlignment="Center"
-             VerticalAlignment="Center" />
+    <TabControl Margin="10">
+        <TabItem Header="Команды">
+            <ListBox ItemsSource="{Binding Teams}" 
+                     HorizontalAlignment="Stretch"
+                     MaxWidth="300">
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="data:Team">
+                        <StackPanel Margin="5">
+                            <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="16"/>
+                            <TextBlock Text="{Binding ContactPhone}" Foreground="Gray"/>
+                            <TextBlock Text="{Binding MemberCount, StringFormat='Участников: {0}'}"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </TabItem>
+
+        <TabItem Header="Квесты">
+            <ListBox ItemsSource="{Binding Quests}" 
+                     HorizontalAlignment="Stretch"
+                     MaxWidth="300">
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="data:Quest">
+                        <StackPanel Margin="5">
+                            <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="16"/>
+                            <TextBlock Text="{Binding DifficultyLevel}" Foreground="Red"/>
+                            <TextBlock Text="{Binding DurationMinutes, StringFormat='Длительность: {0} мин.'}"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </TabItem>
+
+        <TabItem Header="Бронирования">
+            <ListBox ItemsSource="{Binding Bookings}" 
+                     HorizontalAlignment="Stretch"
+                     MaxWidth="300">
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="data:Booking">
+                        <StackPanel Margin="5">
+                            <TextBlock Text="{Binding Team.Name}" FontWeight="Bold" FontSize="14"/>
+                            <TextBlock Text="{Binding Quest.Title}" FontStyle="Italic"/>
+                            <TextBlock Text="{Binding BookingDate, StringFormat='Дата: {0:dd.MM.yyyy HH:mm}'}"/>
+                            <TextBlock Text="{Binding PaidAmount, StringFormat='Оплата: {0} руб.'}" Foreground="Green"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </TabItem>
+    </TabControl>
 </UserControl>
