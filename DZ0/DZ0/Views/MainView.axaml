@@ -3,54 +3,117 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:data="using:DZ0.Data"
+             xmlns:views="using:DZ0.Views"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="DZ0.Views.MainView"
-             x:CompileBindings="False">
+             x:DataType="views:MainView">
     
-    <Design.DataContext>
-    </Design.DataContext>
-<TabControl Margin="10">
-    <TabItem Header="Команды">
-        <ListBox ItemsSource="{Binding Teams}" MaxWidth="300">
-            <ListBox.ItemTemplate>
-                <DataTemplate x:DataType="data:Team">
-                    <StackPanel Margin="5">
-                        <TextBlock Text="{Binding Name}" FontWeight="Bold"/>
-                        <TextBlock Text="{Binding ContactPhone}"/>
-                        <TextBlock Text="{Binding MemberCount, StringFormat='{}Участников: {0}'}"/>
-                    </StackPanel>
-                </DataTemplate>
-            </ListBox.ItemTemplate>
-        </ListBox>
-    </TabItem>
+    <UserControl.Resources>
+        <!-- Определяем namespace views прямо здесь, чтобы не ломать заголовки -->
+        <x:String x:Key="views">DZ0.Views</x:String>
+    </UserControl.Resources>
 
-    <TabItem Header="Квесты">
-        <ListBox ItemsSource="{Binding Quests}" MaxWidth="300">
-            <ListBox.ItemTemplate>
-                <DataTemplate x:DataType="data:Quest">
-                    <StackPanel Margin="5">
-                        <TextBlock Text="{Binding Title}" FontWeight="Bold"/>
-                        <TextBlock Text="{Binding DifficultyLevel}"/>
-                        <TextBlock Text="{Binding DurationMinutes, StringFormat='{}{0} мин.'}"/>
-                    </StackPanel>
-                </DataTemplate>
-            </ListBox.ItemTemplate>
-        </ListBox>
-    </TabItem>
+    <TabControl Margin="10">
+        <!-- ВКЛАДКА 1: КОМАНДЫ -->
+        <TabItem Header="Команды">
+            <StackPanel MaxWidth="300" Spacing="10">
+                <ListBox ItemsSource="{Binding Teams}" 
+                         SelectedItem="{Binding SelectedTeam}"
+                         HorizontalAlignment="Stretch" Height="150">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="data:Team">
+                            <TextBlock Text="{Binding Name}" FontWeight="Bold"/>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
 
-    <TabItem Header="Бронирования">
-        <ListBox ItemsSource="{Binding Bookings}" MaxWidth="300">
-            <ListBox.ItemTemplate>
-                <DataTemplate x:DataType="data:Booking">
-                    <StackPanel Margin="5">
-                        <TextBlock Text="{Binding Team.Name}" FontWeight="Bold"/>
-                        <TextBlock Text="{Binding Quest.Title}"/>
-                        <TextBlock Text="{Binding BookingDate, StringFormat='{}{0:dd.MM.yyyy HH:mm}'}"/>
-                        <TextBlock Text="{Binding PaidAmount, StringFormat='{}{0} руб.'}"/>
-                    </StackPanel>
-                </DataTemplate>
-            </ListBox.ItemTemplate>
-        </ListBox>
-    </TabItem>
-</TabControl>
+                <TextBox Text="{Binding NewTeamName}" PlaceholderText="Название команды"/>
+                <TextBox Text="{Binding NewTeamPhone}" PlaceholderText="Телефон"/>
+                <TextBox Text="{Binding NewTeamCount}" PlaceholderText="Кол-во участников"/>
+
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                    <Button Content="Добавить" Command="{Binding AddTeamCommand}"/>
+                    <Button Content="Удалить" Command="{Binding DeleteTeamCommand}"/>
+                    <Button Content="Изменить" Command="{Binding UpdateTeamCommand}"/>
+                </StackPanel>
+
+                <TextBlock Text="{Binding Message}" Foreground="Red" TextWrapping="Wrap"/>
+            </StackPanel>
+        </TabItem>
+
+        <!-- ВКЛАДКА 2: КВЕСТЫ -->
+        <TabItem Header="Квесты">
+            <StackPanel MaxWidth="300" Spacing="10">
+                <ListBox ItemsSource="{Binding Quests}" 
+                         SelectedItem="{Binding SelectedQuest}"
+                         HorizontalAlignment="Stretch" Height="150">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="data:Quest">
+                            <TextBlock Text="{Binding Title}" FontWeight="Bold"/>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <TextBox Text="{Binding NewQuestTitle}" PlaceholderText="Название квеста"/>
+                <TextBox Text="{Binding NewQuestDiff}" PlaceholderText="Сложность"/>
+                <TextBox Text="{Binding NewQuestDuration}" PlaceholderText="Длительность (мин)"/>
+
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                    <Button Content="Добавить" Command="{Binding AddQuestCommand}"/>
+                    <Button Content="Удалить" Command="{Binding DeleteQuestCommand}"/>
+                    <Button Content="Изменить" Command="{Binding UpdateQuestCommand}"/>
+                </StackPanel>
+
+                <TextBlock Text="{Binding Message}" Foreground="Red" TextWrapping="Wrap"/>
+            </StackPanel>
+        </TabItem>
+
+        <!-- ВКЛАДКА 3: БРОНИРОВАНИЯ -->
+        <TabItem Header="Бронирования">
+            <StackPanel MaxWidth="300" Spacing="10">
+                <ListBox ItemsSource="{Binding Bookings}" 
+                         SelectedItem="{Binding SelectedBooking}"
+                         HorizontalAlignment="Stretch" Height="150">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="data:Booking">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Team.Name}" FontWeight="Bold"/>
+                                <TextBlock Text="{Binding Quest.Title}" FontStyle="Italic"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <!-- ИСПРАВЛЕННЫЕ COMBOBOX БЕЗ DisplayMemberPath -->
+                <ComboBox ItemsSource="{Binding Teams}" 
+                          SelectedItem="{Binding SelectedTeamForBooking}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="data:Team">
+                            <TextBlock Text="{Binding Name}"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                          
+                <ComboBox ItemsSource="{Binding Quests}" 
+                          SelectedItem="{Binding SelectedQuestForBooking}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="data:Quest">
+                            <TextBlock Text="{Binding Title}"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+
+                <CalendarDatePicker SelectedDate="{Binding NewBookingDate}" 
+                                    PlaceholderText="Дата бронирования"/>
+                <TextBox Text="{Binding NewBookingAmount}" PlaceholderText="Сумма оплаты"/>
+
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                    <Button Content="Добавить" Command="{Binding AddBookingCommand}"/>
+                    <Button Content="Удалить" Command="{Binding DeleteBookingCommand}"/>
+                </StackPanel>
+
+                <TextBlock Text="{Binding Message}" Foreground="Red" TextWrapping="Wrap"/>
+            </StackPanel>
+        </TabItem>
+    </TabControl>
 </UserControl>
